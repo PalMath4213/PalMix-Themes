@@ -1,0 +1,380 @@
+// PalMix Temi: a sinistra i temi già fatti, a destra si cambia quello in uso.
+import { Theme, Tr, Label, Btn, Slider, Line, Bar, Swatches } from "widgets.slint";
+export { Theme, Tr }
+
+export struct Style {
+    name: string,
+    color: color, // trasparente = grigio
+    strength: float,
+    black: bool,
+    arrange: int,
+    tiles: int,
+    size: int,
+    corners: int,
+}
+
+/// PalMix in miniatura, con i colori e la disposizione di un tema.
+component Mini inherits Rectangle {
+    in property <Style> look;
+    property <color> panel: Theme.panel-of(look.color, look.strength, look.black);
+    property <color> soft: Theme.soft-of(look.color, look.strength);
+    property <color> tile: Theme.tile-of(look.color, look.strength, look.black);
+    property <color> fill: look.color.alpha > 0 ? look.color : #ffffff70;
+    property <[color]> pads: [#ff8a7c, #ffb53d, #5fd38a, #35c4d8, #84a9ff, #b99bff, #ff8cc4, #b9d84a];
+    property <length> bar: root.height * 0.11;
+    property <length> side: root.width * 0.28;
+    property <length> left: look.arrange == 0 || look.arrange == 2 ? root.side : 0px;
+    property <length> right: look.arrange == 1 || look.arrange == 2 ? root.side : 0px;
+    property <length> gap: root.width * 0.02;
+    property <int> columns: look.tiles == 2 ? (look.arrange == 3 ? 2 : 1) : (look.arrange == 3 ? 5 : look.arrange == 2 ? 3 : 4) + (look.size == 0 ? 1 : look.size == 2 ? -1 : 0);
+    property <int> rows: look.tiles == 2 ? 6 : 3;
+    property <length> cell-width: (root.width - root.left - root.right - root.gap * (root.columns + 1)) / root.columns;
+    property <length> cell-height: (root.height - root.bar - root.gap * (root.rows + 1)) / root.rows;
+    background: Theme.back-of(look.color, look.strength, look.black);
+    border-radius: 8px;
+    clip: true;
+    Rectangle { x: 0; y: 0; height: root.bar; background: root.panel; }
+    for i in 3: Rectangle {
+        x: root.width / 2 + (i - 1.5) * root.width * 0.1;
+        y: root.bar * 0.25;
+        width: root.width * 0.085;
+        height: root.bar * 0.5;
+        border-radius: Theme.round(2px, look.corners);
+        background: i == 1 ? #f4f4f5 : root.soft;
+    }
+    for at[n] in [root.left > 0px ? 0px : -root.width, root.right > 0px ? root.width - root.side : -root.width]: Rectangle {
+        x: at;
+        y: root.bar;
+        width: root.side;
+        height: root.height - root.bar;
+        background: root.panel;
+        for i in 5: Rectangle {
+            x: root.gap * 1.5;
+            y: root.gap * 1.5 + i * parent.height * 0.18;
+            width: parent.width - root.gap * 3;
+            height: parent.height * 0.11;
+            border-radius: Theme.round(3px, look.corners);
+            background: i == 0 && (n == 0 || look.arrange == 1) ? #ff5a4f : root.soft;
+            if i == 1 || i == 3: Rectangle { x: 0; width: parent.width * (i == 1 ? 0.6 : 0.4); border-radius: parent.border-radius; background: root.fill; }
+        }
+    }
+    if look.arrange == 3: Rectangle { x: root.gap; y: root.bar * 0.25; width: root.width * 0.1; height: root.bar * 0.5; border-radius: Theme.round(2px, look.corners); background: #ff5a4f; }
+    for i in root.columns * root.rows: Rectangle {
+        property <color> tone: root.pads[mod(i * 3 + floor(i / 8), 8)];
+        property <length> dot: min(self.height * 0.55, self.width * 0.45);
+        x: root.left + root.gap + mod(i, root.columns) * (root.cell-width + root.gap);
+        y: root.bar + root.gap + floor(i / root.columns) * (root.cell-height + root.gap);
+        width: root.cell-width;
+        height: root.cell-height;
+        border-radius: Theme.round(4px, look.corners);
+        background: look.tiles == 1 ? self.tone : root.tile;
+        if look.tiles != 1: Rectangle {
+            x: look.tiles == 2 ? 3px : (parent.width - self.width) / 2;
+            y: look.tiles == 2 ? (parent.height - self.height) / 2 : parent.height * 0.12;
+            width: parent.dot;
+            height: parent.dot;
+            border-radius: self.height / 2;
+            background: parent.tone;
+        }
+        Rectangle {
+            x: look.tiles == 2 ? parent.width * 0.55 : parent.width * 0.15;
+            y: look.tiles == 2 ? (parent.height - 2px) / 2 : parent.height * 0.82;
+            width: look.tiles == 2 ? parent.width * 0.38 : parent.width * 0.7;
+            height: 2px;
+            background: look.tiles == 1 ? #0e0f11 : look.color.alpha > 0 ? look.color.mix(white, 45%) : #c9ccd4;
+        }
+    }
+}
+
+component Card inherits Rectangle {
+    in property <Style> look;
+    in property <bool> current;
+    in property <bool> removable;
+    callback clicked;
+    callback removed;
+    accessible-role: button;
+    accessible-label: look.name;
+    accessible-checkable: true;
+    accessible-checked: root.current;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        border-radius: Theme.r(14px);
+        background: touch.has-hover ? Theme.tile-hover : Theme.tile;
+        border-width: root.current || focus.has-focus ? 2px : 0px;
+        border-color: white;
+        animate background { duration: Theme.quick; }
+    }
+    Mini { x: 9px; y: 9px; width: parent.width - 18px; height: parent.height - 47px; look: root.look; }
+    Label { x: 12px; y: parent.height - 33px; width: parent.width - (root.removable ? 48px : 24px); height: 26px; text: root.look.name; font-weight: 600; overflow: elide; }
+    focus := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == Key.Space) { root.clicked(); return accept; }
+            return reject;
+        }
+    }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    if root.removable: TouchArea {
+        x: parent.width - 36px;
+        y: parent.height - 36px;
+        width: 32px;
+        height: 32px;
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: Tr.t("Elimina il tema") + " " + root.look.name;
+        accessible-action-default => { root.removed(); }
+        clicked => { root.removed(); }
+        Label { text: "×"; font-size: 20px; color: parent.has-hover ? Theme.live : Theme.dim; }
+    }
+}
+
+component Cards inherits Rectangle {
+    in property <[Style]> looks;
+    in property <int> current: -1;
+    in property <bool> removable;
+    callback picked(int);
+    callback removed(int);
+    property <int> columns: max(2, floor((self.width + 12px) / 190px));
+    property <length> cell: (self.width - (root.columns - 1) * 12px) / root.columns;
+    height: ceil(root.looks.length / root.columns) * 162px - (root.looks.length > 0 ? 12px : 0px);
+    for look[i] in root.looks: Card {
+        x: mod(i, root.columns) * (root.cell + 12px);
+        y: floor(i / root.columns) * 162px;
+        width: root.cell;
+        height: 150px;
+        look: look;
+        current: i == root.current;
+        removable: root.removable;
+        clicked => { root.picked(i); }
+        removed => { root.removed(i); }
+    }
+}
+
+component Choice inherits VerticalLayout {
+    in property <string> label;
+    in property <[string]> options;
+    in property <int> current;
+    in property <int> columns: 3;
+    callback picked(int);
+    spacing: 7px;
+    Label { text: root.label; font-weight: 600; }
+    area := Rectangle {
+        height: ceil(root.options.length / root.columns) * 38px - 6px;
+        property <length> cell: (self.width - (root.columns - 1) * 6px) / root.columns;
+        for option[i] in root.options: Btn {
+            x: mod(i, root.columns) * (area.cell + 6px);
+            y: floor(i / root.columns) * 38px;
+            width: area.cell;
+            height: 32px;
+            min-width: 0;
+            font-size: 13px;
+            text: Tr.t(option);
+            checkable: true;
+            checked: i == root.current;
+            clicked => { root.picked(i); }
+        }
+    }
+}
+
+/// Cursore su una striscia di colori.
+component Shade inherits Rectangle {
+    in property <string> label;
+    in property <brush> colors;
+    in-out property <float> value; // 0..1
+    callback moved;
+    height: 22px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: round(root.value * 100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-value-step: 2;
+    accessible-action-increment => { root.go(root.value + 0.02); }
+    accessible-action-decrement => { root.go(root.value - 0.02); }
+    function go(to: float) { root.value = clamp(to, 0, 1); root.moved(); }
+    Rectangle { y: 4px; height: 14px; background: root.colors; }
+    Rectangle {
+        x: (parent.width - self.width) * root.value;
+        width: 10px;
+        border-radius: 4px;
+        background: white;
+        border-width: focus.has-focus ? 3px : 2px;
+        border-color: focus.has-focus ? #5b8cff : #0e0f11;
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow || e.text == Key.DownArrow) { root.go(root.value - 0.02); return accept; }
+            if (e.text == Key.RightArrow || e.text == Key.UpArrow) { root.go(root.value + 0.02); return accept; }
+            return reject;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: ew-resize;
+        function drag() { root.go((self.mouse-x - 5px) / (root.width - 10px)); }
+        pointer-event(e) => { if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) { self.drag(); } }
+        moved => { self.drag(); }
+    }
+}
+
+component Field inherits Rectangle {
+    in property <string> label;
+    in property <string> hint;
+    in-out property <string> text <=> input.text;
+    callback accepted;
+    callback edited;
+    out property <bool> has-focus: input.has-focus;
+    height: 34px;
+    border-radius: min(Theme.r(10px), self.height / 2);
+    background: input.has-focus ? Theme.soft-hover : Theme.soft;
+    TouchArea { mouse-cursor: MouseCursor.text; clicked => { input.focus(); } }
+    input := TextInput {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        vertical-alignment: center;
+        single-line: true;
+        font-size: 14px;
+        color: Theme.text;
+        selection-background-color: #5b8cff;
+        accessible-role: text-input;
+        accessible-label: root.label;
+        accepted => { root.accepted(); }
+        edited => { root.edited(); }
+    }
+    if input.text == "" && input.preedit-text == "": Label { x: 12px; width: parent.width - 24px; text: root.hint; color: Theme.dim; overflow: elide; }
+}
+
+export component Themes inherits Window {
+    in property <string> app-name: "PalMix Temi";
+    title: root.app-name;
+    icon: @image-url("../packaging/icon.png");
+    background: Theme.back;
+    preferred-width: 980px;
+    preferred-height: 700px;
+    min-width: 760px;
+    min-height: 460px;
+    default-font-size: 14px;
+
+    in-out property <Style> look;
+    in property <[Style]> ready;
+    in property <[Style]> mine;
+    in property <int> ready-current: -1;
+    in property <int> mine-current: -1;
+    in property <[color]> colors;
+    in property <[string]> color-names;
+    in property <int> color-current;
+    in property <[string]> layouts;
+    in property <[string]> tiles;
+    in property <[string]> sizes;
+    in property <[string]> corners;
+    // colore libero: tinta, saturazione e luminosità restano dove le si mette anche quando il colore è grigio
+    in-out property <float> hue;
+    in-out property <float> saturation;
+    in-out property <float> brightness;
+    in-out property <string> code;
+    in-out property <string> new-name;
+
+    in property <bool> missing; // PalMix non c'è
+    callback get-palmix;
+
+    callback edited;
+    callback pick-ready(int);
+    callback pick-mine(int);
+    callback remove-mine(int);
+    callback pick-color(int);
+    callback mixed; // tinta, saturazione o luminosità
+    callback typed; // codice scritto a mano
+    callback save;
+    /// Scorre fino ai temi salvati, che stanno in fondo.
+    public function show-mine-list() { gallery.content-y = min(0px, gallery.height - gallery.content-height); }
+
+    HorizontalLayout {
+        Rectangle {
+            horizontal-stretch: 1;
+            gallery := Flickable {
+                interactive: false;
+                content-height: left.preferred-height;
+                left := VerticalLayout {
+                    width: gallery.width;
+                    padding: 22px;
+                    padding-right: 24px;
+                    spacing: 14px;
+                    if root.missing: Rectangle {
+                        border-radius: Theme.r(12px);
+                        background: #4a3a17;
+                        HorizontalLayout {
+                            padding: 12px;
+                            spacing: 12px;
+                            Label { text: Tr.t("Non trovo PalMix. Installalo e aprilo una volta: i temi cambiano il suo aspetto."); wrap: word-wrap; horizontal-stretch: 1; }
+                            Btn { text: Tr.t("Scarica PalMix"); base: Theme.text; base-hover: white; ink: #0e0f11; weight: 600; max-height: 36px; clicked => { root.get-palmix(); } }
+                        }
+                    }
+                    Label { text: Tr.t("Temi pronti"); font-size: 20px; font-weight: 700; }
+                    Label { text: Tr.t("Scegline uno: se PalMix è aperto cambia subito."); color: Theme.dim; wrap: word-wrap; }
+                    Cards { looks: root.ready; current: root.ready-current; picked(i) => { root.pick-ready(i); } }
+                    Rectangle { height: 4px; }
+                    Label { text: Tr.t("I miei temi"); font-size: 20px; font-weight: 700; }
+                    if root.mine.length == 0: Label { text: Tr.t("Cambia i comandi a destra, scrivi un nome e premi Salva: il tema finisce qui."); color: Theme.dim; wrap: word-wrap; }
+                    Cards { looks: root.mine; current: root.mine-current; removable: true; picked(i) => { root.pick-mine(i); } removed(i) => { root.remove-mine(i); } }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+            Bar { x: parent.width - self.width; height: gallery.height; view: gallery.height; content: gallery.content-height; offset <=> gallery.content-y; }
+        }
+        Rectangle {
+            width: 330px;
+            background: Theme.panel;
+            clip: true;
+            edit := Flickable {
+                interactive: false;
+                content-height: tools.preferred-height;
+                tools := VerticalLayout {
+                    width: edit.width;
+                    padding: 20px;
+                    spacing: 14px;
+                    VerticalLayout {
+                        spacing: 9px;
+                        Label { text: Tr.t("Colore"); font-weight: 600; }
+                        Swatches { label: Tr.t("Colore"); colors: root.colors; names: root.color-names; current: root.color-current; picked(i) => { root.pick-color(i); } }
+                        Shade {
+                            label: Tr.t("Tinta"); value <=> root.hue; moved => { root.mixed(); }
+                            colors: @linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+                        }
+                        Shade {
+                            label: Tr.t("Saturazione"); value <=> root.saturation; moved => { root.mixed(); }
+                            colors: @linear-gradient(90deg, hsv(0, 0, root.brightness), hsv(root.hue * 360, 1, root.brightness));
+                        }
+                        Shade {
+                            label: Tr.t("Luminosità"); value <=> root.brightness; moved => { root.mixed(); }
+                            colors: @linear-gradient(90deg, #000000, hsv(root.hue * 360, root.saturation, 1));
+                        }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            Label { text: Tr.t("Codice"); color: Theme.dim; horizontal-stretch: 1; }
+                            code-field := Field { width: 130px; label: Tr.t("Codice"); hint: "#0346ff"; text <=> root.code; edited => { root.typed(); } }
+                        }
+                    }
+                    HorizontalLayout {
+                        Label { text: Tr.t("Quanto colorare"); font-weight: 600; horizontal-stretch: 1; }
+                        Label { text: round(root.look.strength * 100) + "%"; color: Theme.dim; }
+                    }
+                    Slider { label: Tr.t("Quanto colorare"); top: 100; value: root.look.strength * 100; moved(v) => { root.look.strength = v / 100; root.edited(); } }
+                    Choice { label: Tr.t("Sfondo"); options: ["Scuro", "Nero"]; columns: 2; current: root.look.black ? 1 : 0; picked(i) => { root.look.black = i == 1; root.edited(); } }
+                    Line { }
+                    Choice { label: Tr.t("Disposizione"); options: root.layouts; columns: 2; current: root.look.arrange; picked(i) => { root.look.arrange = i; root.edited(); } }
+                    Choice { label: Tr.t("Aspetto dei suoni"); options: root.tiles; current: root.look.tiles; picked(i) => { root.look.tiles = i; root.edited(); } }
+                    Choice { label: Tr.t("Grandezza dei suoni"); options: root.sizes; current: root.look.size; picked(i) => { root.look.size = i; root.edited(); } }
+                    Choice { label: Tr.t("Angoli"); options: root.corners; current: root.look.corners; picked(i) => { root.look.corners = i; root.edited(); } }
+                    Line { }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        name-field := Field { horizontal-stretch: 1; label: Tr.t("Nome del tema"); hint: Tr.t("Nome del tema"); text <=> root.new-name; accepted => { root.save(); } }
+                        Btn { text: Tr.t("Salva"); base: Theme.text; base-hover: white; ink: #0e0f11; weight: 600; enabled: root.new-name != ""; clicked => { root.save(); } }
+                    }
+                }
+            }
+            Bar { x: parent.width - self.width; height: edit.height; view: edit.height; content: edit.content-height; offset <=> edit.content-y; }
+        }
+    }
+}

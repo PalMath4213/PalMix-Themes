@@ -1,0 +1,45 @@
+# PalMix Themes
+
+**English** · [Italiano](README.it.md)
+
+A small program that changes the look of [PalMix](https://github.com/PalMath4213/PalMix) while you watch: colors, layout
+and the style of the sounds.
+
+![PalMix Themes](docs/screenshot.png)
+
+- **24 ready-made themes**: one click and PalMix changes, without restarting.
+- **Any color**: with the sliders or by typing its code, plus how strong it is and a black background.
+- **4 layouts**: classic, mirrored, three columns, sounds only.
+- **3 sound styles**: push buttons, colored tiles or a list, in three sizes, with square, normal or round corners.
+- **Your own themes**: give them a name, save them and switch whenever you like.
+
+It is a separate program derived from PalMix, and it needs PalMix **2.0.1 or newer**, opened at least once.
+
+## Download
+
+From the [latest release](https://github.com/PalMath4213/PalMix-Themes/releases/latest):
+
+| System | File | How |
+|---|---|---|
+| Windows 10/11 | `PalMix-Themes-1.0.0-windows.zip` | extract it and open `PalMix-Themes.exe`, nothing to install |
+| Any Linux with Flatpak | `PalMix-Themes-1.0.0.flatpak` | `flatpak install --user PalMix-Themes-1.0.0.flatpak` |
+| Debian, Ubuntu, Mint | `palmix-themes_1.0.0_amd64.deb` | `sudo apt install ./palmix-themes_1.0.0_amd64.deb` |
+| Any Linux, no installation | `PalMix-Themes-1.0.0-x86_64.AppImage` | make it executable and open it |
+
+The Windows version has not been tested on a real PC yet: if something is wrong, open an issue. Windows may warn that the
+program is from an unknown publisher, because it is not signed.
+
+## How it works
+
+The theme is a small file, `theme.json`, in PalMix's settings folder. This program writes it, PalMix notices and redraws
+itself. It does not touch your audio, sounds or other PalMix settings, and it does not use the network. The phone page of
+PalMix follows the colors, not the layout.
+
+## Build
+
+Written in Rust with [Slint](https://slint.dev). `cargo run --release` opens it; `packaging/build.sh` creates the packages
+(it needs podman, flatpak and the Freedesktop 25.08 runtime).
+
+## License
+
+[GPL-3.0](LICENSE), like PalMix. The licenses of the libraries are included in every package.

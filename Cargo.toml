@@ -1,0 +1,30 @@
+[package]
+name = "palmix-themes"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Changes the colors and layout of PalMix while you watch"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# come release, ma si compila in fretta: per le prove
+[profile.prova]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility"] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalization", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
