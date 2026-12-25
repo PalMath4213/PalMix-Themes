@@ -1,7 +1,8 @@
 //! La finestra: ogni scelta finisce nel file del tema, e PalMix se ne accorge.
 use crate::i18n::t;
 use crate::look::{self, is_color, Look, Mine, Stamp, THEMES};
-use crate::paths;
+use crate::{link, paths};
+use slint::winit_030::{winit, WinitWindowAccessor};
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -22,7 +23,7 @@ thread_local!(static APP: RefCell<Option<Rc<App>>> = const { RefCell::new(None) 
 
 pub fn run() -> Result<(), slint::PlatformError> {
     let app = open()?;
-    slint::run_event_loop()?;
+    slint::run_event_loop_until_quit()?;
     app.flush();
     Ok(())
 }
@@ -59,6 +60,16 @@ fn open_outside(target: &std::ffi::OsStr) {
     if let Ok(mut child) = std::process::Command::new("xdg-open").arg(target).stdout(std::process::Stdio::null()).spawn() {
         std::thread::spawn(move || child.wait());
     }
+}
+
+/// Porta la finestra davanti alle altre.
+fn bring_forward(window: &slint::Window) {
+    if std::env::var_os("WAYLAND_DISPLAY").is_some() {
+        let _ = window.hide(); // su Wayland una finestra non può farsi avanti da sola: si riapre
+    }
+    let _ = window.show();
+    window.set_minimized(false);
+    window.with_winit_window(|w: &winit::window::Window| w.focus_window());
 }
 
 fn code(c: Color) -> String {
@@ -165,13 +176,27 @@ pub fn open() -> Result<Rc<App>, slint::PlatformError> {
 
     app.window.set_missing(paths::palmix().is_empty());
     app.reload();
+    app.window.window().on_close_requested(|| {
+        let _ = slint::quit_event_loop();
+        slint::CloseRequestResponse::HideWindow
+    });
     app.window.show()?;
+    let (mut asked, mut found) = (link::asked(), paths::palmix().len());
     // trascinando un cursore si salva al massimo una quindicina di volte al secondo
     let timer = Box::leak(Box::new(slint::Timer::default()));
-    timer.start(slint::TimerMode::Repeated, Duration::from_millis(70), || {
+    timer.start(slint::TimerMode::Repeated, Duration::from_millis(70), move || {
         if let Some(app) = APP.with_borrow(Clone::clone) {
             app.flush();
-            app.window.set_missing(paths::palmix().is_empty());
+            let now = paths::palmix().len();
+            if now != found {
+                found = now;
+                app.window.set_missing(now == 0);
+                link::announce(); // PalMix è stato aperto per la prima volta adesso
+            }
+            if link::asked() != asked {
+                asked = link::asked();
+                bring_forward(app.window.window());
+            }
             if app.stamp.get() != Look::stamp() {
                 app.reload(); // il colore è stato cambiato da PalMix o dal telefono
             }

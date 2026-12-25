@@ -1,6 +1,6 @@
 [package]
 name = "palmix-themes"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "Changes the colors and layout of PalMix while you watch"
@@ -21,7 +21,7 @@ incremental = true
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility"] }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "unstable-winit-030"] }
 
 [build-dependencies]
 slint-build = "1.19"

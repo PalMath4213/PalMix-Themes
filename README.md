@@ -14,6 +14,8 @@ and the style of the sounds.
 - **Your own themes**: give them a name, save them and switch whenever you like.
 
 It is a separate program derived from PalMix, and it needs PalMix **2.0.1 or newer**, opened at least once.
+After you open PalMix Themes the first time, you can also reach it from the bottom of PalMix's controls (PalMix 2.0.2 or
+newer; if PalMix is the Flatpak, install the Flatpak or the .deb of PalMix Themes too).
 
 ## Download
 
@@ -21,10 +23,10 @@ From the [latest release](https://github.com/PalMath4213/PalMix-Themes/releases/
 
 | System | File | How |
 |---|---|---|
-| Windows 10/11 | `PalMix-Themes-1.0.0-windows.zip` | extract it and open `PalMix-Themes.exe`, nothing to install |
-| Any Linux with Flatpak | `PalMix-Themes-1.0.0.flatpak` | `flatpak install --user PalMix-Themes-1.0.0.flatpak` |
-| Debian, Ubuntu, Mint | `palmix-themes_1.0.0_amd64.deb` | `sudo apt install ./palmix-themes_1.0.0_amd64.deb` |
-| Any Linux, no installation | `PalMix-Themes-1.0.0-x86_64.AppImage` | make it executable and open it |
+| Windows 10/11 | `PalMix-Themes-1.0.1-windows.zip` | extract it and open `PalMix-Themes.exe`, nothing to install |
+| Any Linux with Flatpak | `PalMix-Themes-1.0.1.flatpak` | `flatpak install --user PalMix-Themes-1.0.1.flatpak` |
+| Debian, Ubuntu, Mint | `palmix-themes_1.0.1_amd64.deb` | `sudo apt install ./palmix-themes_1.0.1_amd64.deb` |
+| Any Linux, no installation | `PalMix-Themes-1.0.1-x86_64.AppImage` | make it executable and open it |
 
 The Windows version has not been tested on a real PC yet: if something is wrong, open an issue. Windows may warn that the
 program is from an unknown publisher, because it is not signed.
