@@ -53,6 +53,42 @@ chmod +x PalMix-Themes-1.0.1-x86_64.AppImage
 ./PalMix-Themes-1.0.1-x86_64.AppImage
 ```
 
+### Uninstall
+
+**Flatpak**
+
+```bash
+flatpak uninstall --user org.palmix.Themes
+```
+
+**Debian, Ubuntu, Mint**
+
+```bash
+sudo apt remove palmix-themes
+```
+
+**AppImage**: delete the file
+
+```bash
+rm PalMix-Themes-1.0.1-x86_64.AppImage
+```
+
+**Windows**: delete the folder you extracted.
+
+Your saved themes are kept, and PalMix keeps the last look you chose. To go back to the original one, pick the **PalMix** theme before uninstalling.
+
+To delete your saved themes as well (they cannot be recovered):
+
+```bash
+# Flatpak
+flatpak uninstall --user --delete-data org.palmix.Themes
+```
+
+```bash
+# .deb or AppImage
+rm -r ~/.config/palmix-themes
+```
+
 ### Windows
 
 The Windows version has not been tested on a real PC yet: if something is wrong, open an issue. Windows may warn that the
