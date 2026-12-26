@@ -1,0 +1,15 @@
+{
+  "nome": "PalMix Temi",
+  "tipo": "app",
+  "breve": "Colori, disposizioni e stili per PalMix",
+  "descrizione": "Cambia l'aspetto di PalMix mentre lo guardi, senza riavviarlo. Ci sono 24 temi pronti, 4 disposizioni e 3 stili per i suoni, e puoi salvare i temi che crei tu.\n\nServe PalMix 2.0.1 o più recente, aperto almeno una volta.",
+  "logo": "logo.png",
+  "immagini": ["1.png", "2.png", "3.png"],
+  "flatpak": "org.palmix.Themes",
+  "pacchetti": [
+    { "sistema": "linux", "forma": "flatpak", "file": "PalMix-Themes-{v}.flatpak" },
+    { "sistema": "linux", "forma": "appimage", "file": "PalMix-Themes-{v}-x86_64.AppImage" },
+    { "sistema": "linux", "forma": "deb", "file": "palmix-themes_{v}_amd64.deb" },
+    { "sistema": "windows", "forma": "zip", "file": "PalMix-Themes-{v}-windows.zip", "programma": "PalMix-Themes.exe" }
+  ]
+}
