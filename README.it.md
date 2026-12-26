@@ -28,6 +28,33 @@ Dall'[ultima versione](https://github.com/PalMath4213/PalMix-Themes/releases/lat
 | Debian, Ubuntu, Mint | `palmix-themes_1.0.1_amd64.deb` | `sudo apt install ./palmix-themes_1.0.1_amd64.deb` |
 | Qualsiasi Linux, senza installare | `PalMix-Themes-1.0.1-x86_64.AppImage` | rendilo eseguibile e aprilo |
 
+### Dal terminale
+
+**Bazzite, Fedora e qualsiasi Linux con Flatpak**
+
+```bash
+curl -fLO https://github.com/PalMath4213/PalMix-Themes/releases/download/v1.0.1/PalMix-Themes-1.0.1.flatpak
+flatpak install --user ./PalMix-Themes-1.0.1.flatpak
+flatpak run org.palmix.Themes
+```
+
+**Debian, Ubuntu, Mint**
+
+```bash
+curl -fLO https://github.com/PalMath4213/PalMix-Themes/releases/download/v1.0.1/palmix-themes_1.0.1_amd64.deb
+sudo apt install ./palmix-themes_1.0.1_amd64.deb
+```
+
+**Senza installare (AppImage)**
+
+```bash
+curl -fLO https://github.com/PalMath4213/PalMix-Themes/releases/download/v1.0.1/PalMix-Themes-1.0.1-x86_64.AppImage
+chmod +x PalMix-Themes-1.0.1-x86_64.AppImage
+./PalMix-Themes-1.0.1-x86_64.AppImage
+```
+
+### Windows
+
 La versione per Windows non è ancora stata provata su un PC vero: se qualcosa non va, apri una segnalazione. Windows può
 avvisare che l'autore è sconosciuto, perché il programma non è firmato.
 
